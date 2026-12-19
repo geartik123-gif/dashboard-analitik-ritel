@@ -12,7 +12,24 @@ st.markdown("""<style>
 header[data-testid=stHeader]{background:transparent}
 .block-container{padding:3rem 4% 4rem;max-width:1500px}
 [data-testid=stSidebar]{background:#ffffffdf;border-right:1px solid white}
-[data-testid=stVerticalBlockBorderWrapper]{background:#ffffffbf;border:1px solid white!important;border-radius:21px;box-shadow:0 9px 30px #24487809;backdrop-filter:blur(16px)}
+[data-testid="stMainBlockContainer"],.main .block-container{width:100%;max-width:1500px;margin:auto;padding-inline:clamp(18px,4.5vw,78px)!important;box-sizing:border-box}
+[data-testid="stMainBlockContainer"]>div:first-child{padding:clamp(16px,2.2vw,36px);background:#ffffffb0;border-radius:24px;box-sizing:border-box}
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"]{box-sizing:border-box}
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"][style*="border: 1px"]{background:#ffffffd9;padding:clamp(18px,2vw,30px)!important;border-radius:18px!important;border-color:white!important}
+[data-testid="stMain"] [data-testid="stVerticalBlock"]{gap:1rem}
+[data-testid="stHeader"]{background:#f4f8ffed!important}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;background:white;padding:clamp(16px,2vw,30px);border-radius:20px;color:#173d71}
+.pair>div{min-width:0;overflow-wrap:anywhere}
+.pair small{display:block;font-size:14px;margin-bottom:8px;font-weight:600}
+.pair strong{font-size:clamp(18px,1.45vw,24px);line-height:1.3}
+.pair .offer{padding:20px;background:#104fa9;color:white;border-radius:14px}
+.offer small{color:#ffdf77}
+.arrow{font-size:30px;color:#165ac1}
+.evidence{background:#fff;padding:18px 24px;border-radius:16px;color:#123562}
+.evidence b{font-size:24px;color:#1058b6}
+.track{background:#e4edf8;margin-top:12px;border-radius:8px;overflow:hidden}
+.track div{height:10px;background:#1762be}
+@media(max-width:760px){[data-testid="stMainBlockContainer"]{padding-inline:10px!important}[data-testid="stMainBlockContainer"]>div:first-child{padding:14px}.pair{grid-template-columns:1fr;gap:8px}.arrow{transform:rotate(90deg);justify-self:center}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 [data-testid=stSidebar] button{border:0;border-radius:12px;justify-content:flex-start;padding:12px 15px}
 [data-testid=stSidebar] button[kind=secondary]{background:transparent}
 [data-testid=stSidebar] button:hover{background:#daeaff;color:#123665}
@@ -188,9 +205,13 @@ elif page==2:
   st.caption('Biru menunjukkan nilai di atas rata-rata setelah transformasi, kuning di bawahnya. Recency rendah berarti pelanggan baru saja berbelanja.')
  save(x,'profil pelanggan')
 elif page in (3,4):
- seg=st.selectbox('Kelompok pelanggan',['Semua']+S,index=int(page==4))
+ if page==4:
+  one,two=st.columns([1,2])
+  seg=one.selectbox('Segmen pelanggan',['Semua']+S,index=1)
+ else:
+  seg=st.selectbox('Kelompok pelanggan',['Semua']+S)
  x=a[a.Segmen==seg].copy()
- st.caption('Keranjang berisi minimal dua kode produk berbeda. '+('Seluruh pasar · support ≥ 1%, confidence ≥ 40%, lift > 1.' if seg=='Semua' else 'Per segmen · support ≥ 2%, confidence ≥ 50%, lift > 1.'))
+ if page==3:st.caption('Keranjang berisi minimal dua kode produk berbeda. '+('Seluruh pasar · support ≥ 1%, confidence ≥ 40%, lift > 1.' if seg=='Semua' else 'Per segmen · support ≥ 2%, confidence ≥ 50%, lift > 1.'))
  if page==3:
   st.subheader('Produk apa yang sering dibeli bersamaan?')
   st.write('Support menunjukkan persentase keranjang yang memuat kombinasi produk. Confidence melihat berapa persen keranjang berisi produk awal yang juga berisi produk pelengkap. Lift di atas 1 berarti keduanya muncul bersama lebih sering dari perkiraan jika pembelian saling bebas.')
@@ -243,19 +264,29 @@ elif page in (3,4):
     for row in z.itertuples():st.progress(float(row.support/z.support.max()),text=f'{num(row.support*100,2)}%  ·  {row.produk}')
     save(f,'kombinasi produk')
  else:
-  if seg!='Semua':note(strategies[S.index(seg)])
-  st.write('Pilih produk awal dari aturan yang tersedia. Tanda + berarti semua produk pada sisi tersebut harus hadir bersama.')
   x['Pilihan']=x.jika_beli+'  ·  '+x.kode_jika_beli
-  prod=st.selectbox('Produk di keranjang',x.Pilihan.unique())
-  order=st.radio('Prioritaskan',['Paling sering ikut dibeli','Keterkaitan terkuat'],horizontal=True)
-  y=x[x.Pilihan==prod].sort_values('lift' if order.startswith('Keter') else 'confidence',ascending=False)
-  for item in y.head(5).itertuples():
-   with panel():
-    st.caption('PRODUK PELENGKAP  /  '+item.kode_maka_beli)
-    st.subheader(item.maka_beli)
-    st.write(f'Dari 100 keranjang yang berisi produk awal, sekitar {round(item.confidence*100)} juga memuat produk pelengkap ini.')
-    st.write(f'Confidence {num(item.confidence*100,2)}%  ·  Support {num(item.support*100,2)}%  ·  Lift {num(item.lift,2)}×')
-  st.caption('Uji paket ini pada kelompok kecil dan bandingkan dengan pelanggan tanpa penawaran. Pola pembelian historis belum membuktikan dampak promo.')
+  prod=two.selectbox('Produk dalam keranjang',x.Pilihan.unique(),help='Tanda + berarti semua produk yang tercantum dibeli bersama.')
+  choices=x[x.Pilihan==prod]
+  order=st.radio('Urutkan berdasarkan',['Paling sering ikut dibeli','Keterkaitan terkuat'],horizontal=True) if len(choices)>1 else ''
+  y=choices.sort_values(['lift' if order.startswith('Keter') else 'confidence','support'],ascending=False)
+  item=y.iloc[0]
+  def names(t):return '<br>+ '.join(escape(v.title()) for v in t.split(' + '))
+  st.markdown(f'<div class="pair"><div><small>Di keranjang</small><strong>{names(item.jika_beli)}</strong></div><span class="arrow">→</span><div class="offer"><small>Tawarkan juga</small><strong>{names(item.maka_beli)}</strong></div></div>',unsafe_allow_html=True)
+  pct=100*item.confidence
+  st.markdown(f'<div class="evidence"><b>≈ {round(pct)} dari 100</b> keranjang yang berisi produk awal juga memuat produk pelengkap.<div class="track"><div style="width:{pct}%"></div></div></div>',unsafe_allow_html=True)
+  action={'Champions':'Tawarkan kombinasi ini sebagai penawaran khusus pelanggan loyal.','At-Risk Customers':'Uji penawaran paket ini untuk mengajak pelanggan kembali berbelanja.','New / Promising Customers':'Tawarkan voucher produk pelengkap untuk pembelian berikutnya.','Lost Customers':'Uji paket ini pada sebagian kecil pelanggan yang lama tidak berbelanja.','Semua':'Tampilkan produk pelengkap saat pembeli memasukkan produk awal ke keranjang.'}
+  note('Ide promosi · '+action[seg])
+  if len(y)>1:
+   st.subheader('Pilihan pelengkap lainnya')
+   for alt in y.iloc[1:5].itertuples():
+    st.write(f'{alt.maka_beli.title()} · {num(alt.confidence*100,1)}% ikut dibeli · lift {num(alt.lift,2)}×')
+  with st.expander('Lihat angka dan cara membacanya'):
+   st.write(f'**Confidence {num(pct,2)}%** — persentase keranjang berisi produk awal yang juga memuat pelengkap.')
+   st.write(f'**Support {num(item.support*100,2)}%** — persentase seluruh keranjang di kelompok ini yang memuat kombinasi tersebut.')
+   st.write(f'**Lift {num(item.lift,2)}×** — produk pelengkap muncul {num(item.lift,2)} kali lebih sering saat produk awal ada dibandingkan rata-rata kelompok.')
+   st.caption('Analisis hanya mencakup keranjang dengan minimal dua kode produk berbeda. Angka menunjukkan pola belanja historis. Dampak promosi perlu diuji terpisah.')
+   st.caption('Ambang aturan · '+('support ≥ 1%, confidence ≥ 40%, lift > 1' if seg=='Semua' else 'support ≥ 2%, confidence ≥ 50%, lift > 1'))
+   st.dataframe(y[['maka_beli','kode_maka_beli','confidence','support','lift']],hide_index=True)
   save(y,'rekomendasi produk')
 else:
  st.subheader('Dari data mentah ke transaksi yang dianalisis')
