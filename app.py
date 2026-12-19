@@ -28,6 +28,7 @@ header[data-testid=stHeader]{background:transparent}
 .note{background:#e9f3ff;border-radius:12px;border-left:4px solid #ffc526;padding:14px 18px;color:#123c70;font-size:15px}
 h2,h3{letter-spacing:-.6px}
 @media(max-width:950px){.kpis{grid-template-columns:1fr 1fr}.art{display:none}.hero b,.hero span{max-width:100%}.tile{padding:12px}}
+.band{display:grid;grid-template-columns:8em minmax(30px,1fr) 4.5em;align-items:center;gap:8px;font-size:14px;color:#15375f}.band b{text-align:right}.hours{width:100%;font-size:14px;font-variant-numeric:tabular-nums}.hours td,.hours th{padding:10px 6px!important;text-align:center!important;white-space:nowrap;border:2px solid white!important}.hours th{background:#edf4fc;color:#123968}.hours th:first-child{position:sticky;left:0}.block-container{padding-top:5rem}.tile{overflow-wrap:anywhere}
 </style>""",unsafe_allow_html=True)
 @st.cache_resource
 def load():
@@ -45,7 +46,9 @@ def num(x,n=0):return f'{x:,.{n}f}'.translate(str.maketrans('.,',',.'))
 def note(t):st.markdown('<div class="note">'+escape(t)+'</div>',unsafe_allow_html=True)
 def kpi(*items):st.markdown('<div class="kpis">'+''.join(f'<div class="tile">{l}<strong>{v}</strong></div>' for l,v in items)+'</div>',unsafe_allow_html=True)
 def chart(g,h=330):
- g.update_layout(height=h,margin=dict(l=8,r=18,t=16,b=8),paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#173b66',size=13),legend=dict(orientation='h',y=-.19),separators=',.')
+ g.update_layout(height=max(390,h),autosize=True,margin=dict(l=94,r=54,t=48,b=100,autoexpand=True),paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#173b66',size=13),legend=dict(orientation='h',y=1.04,yanchor='bottom',title_text=''),separators=',.')
+ g.update_xaxes(automargin=True,title_standoff=16,tickfont_size=12)
+ g.update_yaxes(automargin=True,title_standoff=16,tickfont_size=12)
  g.update_yaxes(gridcolor='#dfeafa')
  st.plotly_chart(g,use_container_width=True,theme=None,config={'displaylogo':False,'scrollZoom':False})
 def save(x,name):st.download_button('Unduh '+name+' · CSV',x.to_csv(index=False).encode('utf-8-sig'),name+'.csv','text/csv',icon=':material/download:')
@@ -69,22 +72,31 @@ def trend(x):
  metric=st.radio('Tampilkan',['Penjualan (£)','Transaksi','Pelanggan aktif'],horizontal=True)
  z=x.resample('MS',on='InvoiceDate').agg({'TotalPrice':'sum','Invoice':'nunique','CustomerID':'nunique'})
  z.columns=['Penjualan (£)','Transaksi','Pelanggan aktif']
- chart(go.Figure(go.Scatter(x=z.index,y=z[metric],mode='lines+markers',line=dict(color='#1266cf',width=3),fill='tozeroy',fillcolor='rgba(22,127,255,0.09)',hovertemplate='%{x|%m/%Y} · %{y:,.0f}<extra></extra>')),265)
+ peak=z[metric].idxmax()
+ months='Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des'.split()
+ dates=[months[t.month-1]+' '+str(t.year) for t in z.index]
+ fmt=lambda v:('£'+num(v,2)) if metric.startswith('Penjualan') else num(v)
+ note(f'{metric} tertinggi pada {dates[z.index.get_loc(peak)]} dengan nilai {fmt(z.loc[peak,metric])} dalam periode pilihan.')
+ g=go.Figure(go.Scatter(x=dates,y=z[metric],mode='lines+markers+text',text=[fmt(v) if v==z[metric].max() else '' for v in z[metric]],textposition='top center',line=dict(color='#1266cf',width=3),fill='tozeroy',fillcolor='rgba(22,127,255,0.09)'))
+ g.update_xaxes(title='Bulan transaksi',tickangle=-40,nticks=9)
+ g.update_yaxes(title=metric,range=[0,z[metric].max()*1.25])
+ chart(g,400)
+ with st.expander('Lihat nilai setiap bulan'):
+  st.dataframe(pd.DataFrame({'Bulan':dates,metric:[fmt(v) for v in z[metric]]}),hide_index=True)
  st.caption('Bulan pertama atau terakhir bisa tidak lengkap. Data berakhir pada 9 Desember 2011.')
 if page:st.header(menus[page])
 if page==0:
  st.markdown("""<div class="hero"><small>DASHBOARD ANALITIK RITEL</small><b>Segmentasi Pelanggan dan Pola Pembelian</b><span>Memahami karakteristik pelanggan dan keterkaitan produk untuk mendukung strategi pemasaran yang tepat sasaran.</span>
  <svg class="art" viewBox="0 0 210 154"><circle cx="115" cy="78" r="73" fill="#ffffff12"/><g transform="rotate(9 120 80)"><rect x="76" y="18" width="117" height="116" rx="21" fill="#ffffff22" stroke="#ffffff66"/><path d="M88 96L120 72 142 81 177 41" stroke="#fff" stroke-width="6" fill="none"/></g><g transform="rotate(-9 80 90)"><rect x="14" y="57" width="123" height="89" fill="#ffcf39" rx="16"/><path d="M51 76V54a24 24 0 0 1 48 0V76" fill="none" stroke="#ffeb99" stroke-width="10" stroke-linecap="round"/><path d="M51 123v-12m24 12V99m24 24V87" stroke="#163f82" stroke-width="12" stroke-linecap="round"/></g></svg></div>""",unsafe_allow_html=True)
  kpi(('Total penjualan','£'+num(d.TotalPrice.sum()/1e6,2)+' juta'),('Pelanggan',num(len(r))),('Transaksi',num(d.Invoice.nunique())),('Kode produk',num(d.StockCode.nunique())))
+ st.subheader('Champions menyumbang 71,58% penjualan meski hanya 18,97% pelanggan')
+ st.write('Bandingkan persentase pelanggan dengan persentase penjualan dari setiap segmen selama 1 Desember 2009–9 Desember 2011.')
  left,right=st.columns([1.55,1])
- with left, panel():
-  st.subheader('Siapa penyumbang penjualan terbesar?')
-  g=go.Figure()
-  for key,color in zip(prof.columns[-2:],['#2975dc','#ffca38']):
-   g.add_bar(name=key,y=short,x=prof[key],orientation='h',marker_color=color,text=[num(v,1)+'%' for v in prof[key]],textposition='outside')
-  g.update_xaxes(range=[0,90],visible=False)
-  g.update_yaxes(autorange='reversed')
-  chart(g,310)
+ with left,panel():
+  for seg,row in prof.iterrows():
+   st.markdown(f"**{seg}** · {num(row.Pelanggan)} pelanggan · £{num(row.Penjualan,2)}")
+   for label,c in [('Porsi pelanggan','#1764c9'),('Porsi penjualan','#f4bb22')]:
+    st.markdown(f'<div class="band"><span>{label}</span><div style="background:#e4edf7;border-radius:6px"><div style="width:{row[label]}%;background:{c};height:12px;border-radius:6px"></div></div><b>{num(row[label],2)}%</b></div>',unsafe_allow_html=True)
  with right,panel():
   st.subheader('Prioritas retensi')
   st.markdown('<div style="font-size:46px;color:#155ec4;font-weight:800">71,58%</div>',unsafe_allow_html=True)
@@ -118,7 +130,16 @@ elif page==1:
   h=x.groupby([x.InvoiceDate.dt.dayofweek,x.InvoiceDate.dt.hour]).Invoice.nunique().unstack(fill_value=0).reindex(index=range(7),fill_value=0)
   h.index=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu']
   day,hour=h.stack().idxmax()
-  chart(px.imshow(h,color_continuous_scale=['#eff6ff','#7ebcf8','#09479f'],aspect='auto',labels=dict(x='Jam transaksi',y='',color='Transaksi')).update_layout(coloraxis_showscale=False),280)
+  st.write('Setiap angka menghitung transaksi unik selama periode pilihan. Biru lebih gelap berarti lebih ramai. Jam mengikuti waktu pada data.')
+  table='<div style="overflow-x:auto"><table class="hours"><thead><tr><th>Hari / jam</th>'+''.join(f'<th>{j:02}.00</th>' for j in h.columns)+'</tr></thead><tbody>'
+  for name,row in h.iterrows():
+   table+=f'<tr><th>{name}</th>'
+   for v in row:
+    q=v/h.to_numpy().max()
+    ink='white' if q>.58 else '#102d51'
+    table+=f'<td style="background:rgba(8,75,164,{.04+.96*q});color:{ink}">{num(v)}</td>'
+   table+='</tr>'
+  st.markdown(table+'</tbody></table></div>',unsafe_allow_html=True)
   note(f'{day} pukul {hour:02}.00 mencatat {num(h.loc[day,hour])} transaksi sepanjang periode pilihan. Gunakan jam ramai ini sebagai titik awal untuk menguji waktu promosi.')
  with panel():
   size=st.radio('Jumlah peringkat',[5,10,20],horizontal=True,index=1)
@@ -128,7 +149,9 @@ elif page==1:
    z.columns=['Penjualan (£)','Unit terjual','Jumlah transaksi']
    z=z.nlargest(size,by).iloc[::-1]
    st.subheader(title+' teratas')
-   chart(px.bar(z,x=by,y=z.index.astype(str),orientation='h',color_discrete_sequence=['#216cd4']).update_yaxes(title=''),100+32*len(z))
+   for label,v in z[by].iloc[::-1].items():
+    value='£'+num(v,2) if by.startswith('Penjualan') else num(v)
+    st.markdown(f'<div style="display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap"><span>{escape(str(label))}</span><b>{value}</b></div><div style="height:9px;background:#e4edf7;border-radius:5px"><div style="height:9px;width:{100*v/z[by].max()}%;background:#216cd4;border-radius:5px"></div></div>',unsafe_allow_html=True)
  save(x.drop(columns='CustomerID'),'transaksi terpilih')
 elif page==2:
  st.write('Segmen dihitung untuk seluruh periode dengan RFM dan K-Means. Tanggal acuan 10 Desember 2011.')
@@ -149,14 +172,19 @@ elif page==2:
   st.subheader('Bagaimana sebaran perilaku belanja?')
   field=st.radio('Indikator',['Recency','Frequency','Monetary'],horizontal=True)
   st.caption('Recency menunjukkan hari sejak transaksi terakhir. Frequency menghitung transaksi unik. Monetary menjumlahkan belanja dalam £. Garis tengah kotak menunjukkan median.')
-  chart(px.box(r,x=field,y='Segment',color='Segment',category_orders={'Segment':S},color_discrete_map=dict(zip(S,colors)),log_x=field!='Recency',points=False).update_layout(showlegend=False).update_yaxes(title=''))
+  units={'Recency':'Hari sejak transaksi terakhir','Frequency':'Jumlah transaksi per pelanggan','Monetary':'Total belanja per pelanggan (£)'}
+  med=r.groupby('Segment')[field].median().loc[S]
+  st.write('Median per segmen · '+units[field])
+  kpi(*[(label,num(v,2 if field=='Monetary' else 1)) for label,v in zip(short,med)])
+  note({'Recency':'Separuh pelanggan Champions terakhir berbelanja dalam 15 hari sebelum tanggal acuan. Median kelompok Lost mencapai 399 hari.','Frequency':'Median Champions mencapai 13 transaksi per pelanggan, sedangkan median Lost hanya satu transaksi.','Monetary':'Median belanja Champions mencapai £5.117,68 per pelanggan, dibandingkan £291,25 pada kelompok Lost.'}[field])
+  chart(px.box(r.assign(Segment=r.Segment.replace(dict(zip(S,short)))),labels={field:units[field]},x=field,y='Segment',color='Segment',category_orders={'Segment':short},color_discrete_map=dict(zip(short,colors)),log_x=field!='Recency',points=False).update_layout(showlegend=False).update_yaxes(title=''))
   st.caption('Skala logaritmik untuk frekuensi dan nilai belanja. Titik ekstrem disembunyikan agar kotak mudah dibaca.')
  with panel():
   st.subheader('Peta kemiripan pelanggan')
   chart(px.scatter(r,x='PC1',y='PC2',color='Segment',color_discrete_map=dict(zip(S,colors)),hover_data=['CustomerID','Recency','Frequency','Monetary'],opacity=.55),440)
   st.caption('Setiap titik mewakili satu pelanggan. Titik yang berdekatan menunjukkan profil yang mirip. Dua sumbu PCA merangkum 95,1% variasi data RFM yang telah diolah.')
   z=np.log1p(r[['Recency','Frequency','Monetary']])
-  chart(px.imshow(((z-z.mean())/z.std(ddof=0)).groupby(r.Segment).mean().loc[S],text_auto='.2f',color_continuous_scale=['#ffcc44','white','#185cb5'],color_continuous_midpoint=0,aspect='auto'),245)
+  chart(px.imshow(((z-z.mean())/z.std(ddof=0)).groupby(r.Segment).mean().loc[S].rename(index=dict(zip(S,short))),text_auto='.2f',color_continuous_scale=['#ffcc44','white','#185cb5'],color_continuous_midpoint=0,aspect='auto'),245)
   st.caption('Biru menunjukkan nilai di atas rata-rata setelah transformasi, kuning di bawahnya. Recency rendah berarti pelanggan baru saja berbelanja.')
  save(x,'profil pelanggan')
 elif page in (3,4):
@@ -181,7 +209,13 @@ elif page in (3,4):
    if len(y):
     y['Support (%)']=100*y.support
     y['Confidence (%)']=100*y.confidence
-    chart(px.scatter(y,x='Support (%)',y='Confidence (%)',color='lift',hover_data=['jika_beli','maka_beli'],color_continuous_scale=['#ffc836','#1159b9']))
+    best=y.sort_values(['confidence','support'],ascending=False).iloc[0]
+    st.subheader('Produk pelengkap yang paling sering ikut dibeli')
+    st.write(f"**{best.jika_beli}** → **{best.maka_beli}**")
+    note(f"Dari 100 keranjang berisi produk awal, sekitar {round(best.confidence*100)} juga memuat produk pelengkap. Kombinasi ini muncul di {num(best.support*100,2)}% seluruh keranjang dalam kelompok pilihan.")
+    kpi(('Aturan sesuai filter',num(len(y))),('Support',num(best.support*100,2)+'%'),('Confidence',num(best.confidence*100,2)+'%'),('Lift',num(best.lift,2)+'×'))
+    st.subheader('Seberapa umum dan konsisten tiap kombinasi?')
+    chart(px.scatter(y,x='Support (%)',y='Confidence (%)',color='lift',labels={'lift':'Lift (×)'},hover_data=['jika_beli','maka_beli'],color_continuous_scale=['#ffc836','#1159b9']).update_xaxes(ticksuffix='%').update_yaxes(ticksuffix='%'),460)
     st.caption('Setiap titik adalah satu aturan. Semakin ke kanan, semakin umum kombinasinya. Semakin tinggi, semakin sering produk pelengkap ikut dibeli ketika produk awal ada.')
     st.dataframe(y[['jika_beli','maka_beli','Support (%)','Confidence (%)','lift']].sort_values('lift',ascending=False).round(2).rename(columns={'jika_beli':'Produk awal','maka_beli':'Produk pelengkap'}),hide_index=True,use_container_width=True)
     save(y,'aturan terpilih')
@@ -233,7 +267,7 @@ else:
   st.write('Kami menghitung RFM per pelanggan, memakai log(1+x) dan menyamakan skala sebelum K-Means. Dua kelompok unggul pada tiga indeks. Empat dipilih karena penurunan inertia mulai melandai dan tim bisa membedakan empat sasaran pemasaran.')
   e=pd.read_csv(P/'cluster_evaluation.csv')
   field=st.selectbox('Indeks evaluasi',e.columns[1:])
-  chart(px.line(e,x='k',y=field,markers=True).add_vline(x=4,line_color='#f2b800'),245)
+  chart(px.line(e,x='k',y=field,markers=True,text=e[field].map(lambda v:num(v,3))).update_traces(textposition='top center').add_vline(x=4,line_color='#f2b800'),245)
   st.caption('Inertia dan Davies-Bouldin lebih rendah lebih baik. Silhouette dan Calinski-Harabasz lebih tinggi lebih baik. Evaluasi menggunakan 10 inisialisasi, model akhir 20 dengan seed 123.')
   st.write('VIF setelah transformasi log menunjukkan Recency 1,46, Frequency 3,94 dan Monetary 3,63.')
   chart(px.imshow(r[['Recency','Frequency','Monetary']].corr(method='spearman'),text_auto='.2f',aspect='auto',color_continuous_scale=['#ffd13c','white','#1256af'],zmin=-1,zmax=1),235)
