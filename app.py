@@ -33,9 +33,9 @@ header[data-testid=stHeader]{background:transparent}
 [data-testid=stSidebar] button{border:0;border-radius:12px;justify-content:flex-start;padding:12px 15px}
 [data-testid=stSidebar] button[kind=secondary]{background:transparent}
 [data-testid=stSidebar] button:hover{background:#daeaff;color:#123665}
-.hero{background:linear-gradient(112deg,#092e67,#125dc2 71%,#358ad9);border-radius:24px;position:relative;overflow:hidden;padding:30px;color:white;box-shadow:0 14px 28px #145fc122}
+.hero{margin-bottom:clamp(22px,2vw,34px);background:linear-gradient(112deg,#092e67,#125dc2 71%,#358ad9);border-radius:24px;position:relative;overflow:hidden;padding:30px;color:white;box-shadow:0 14px 28px #145fc122}
 .hero b{font-size:clamp(24px,2.4vw,38px);line-height:1.12;display:block;margin:10px 0;max-width:95%;letter-spacing:-.8px}
-.hero span{display:block;max-width:95%;color:#e3efff;font-size:15px}
+.hero span{display:block;margin-top:16px;max-width:95%;color:#e3efff;font-size:15px}
 .hero small,.brand{font-weight:800;letter-spacing:1.8px;color:#ffda57}
 .art{position:absolute;right:4%;top:12%;height:78%;width:23%}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:4px 0}
@@ -112,7 +112,7 @@ if page==6:
  st.write('Pelanggan yang rutin membeli dan pelanggan yang sudah lama tidak kembali membutuhkan pendekatan berbeda. Kami mengelompokkan pelanggan berdasarkan kebiasaan belanja, lalu mencari produk yang sering mereka beli bersama.')
  st.write('Tim pemasaran dapat memakai dashboard ini untuk menentukan sasaran promosi, memilih produk pelengkap, dan merancang paket yang bisa diuji.')
  kpi(('Pelanggan',num(len(r))),('Transaksi',num(d.Invoice.nunique())),('Segmen',str(len(S))),('Aturan umum',num((a.Segmen=='Semua').sum())))
- st.caption('Online Retail II · Kaggle · 1 Desember 2009–9 Desember 2011 · Nilai belanja dalam pound sterling (£)')
+ st.caption('[Online Retail II di Kaggle](https://www.kaggle.com/datasets/tunguz/online-retail-ii) · 1 Desember 2009–9 Desember 2011 · Nilai belanja dalam pound sterling (£)')
  st.subheader('Alur proyek')
  for title,desc,target in [('Persiapan data','Hapus duplikat, pembatalan, dan baris yang tidak memenuhi kriteria.',5),('Eksplorasi transaksi','Temukan kapan, di mana, dan produk apa yang paling banyak dibeli.',1),('Segmentasi pelanggan','RFM merangkum jeda, frekuensi, dan nilai belanja. K-Means mengelompokkan pelanggan dengan pola serupa.',2),('Pola pembelian','Apriori mencari kombinasi produk dalam satu transaksi, baik secara keseluruhan maupun per segmen.',3),('Strategi pemasaran','Pilih segmen dan produk untuk menyusun ide penawaran.',4)]:
   left,right=st.columns([1,2])
@@ -120,8 +120,8 @@ if page==6:
   right.write(desc)
  st.button('Lihat ringkasan hasil',type='primary',on_click=change,args=(0,))
  st.subheader('Kelompok 7')
- st.caption('Usulan pembagian peran')
- for col,(name,nrp,work) in zip(st.columns(3),[('Nafisah Nur A','5003241023','Pembersihan data, eksplorasi transaksi, dan visualisasi penjualan.'),('Amanda Farah F','5003241123','Analisis RFM, evaluasi K-Means, dan interpretasi segmen.'),('Gea Artika WinataHO','5003241173','Analisis Apriori, rekomendasi produk, dan pengembangan dashboard.')]):
+ st.markdown('**Pembagian tugas**')
+ for col,(name,nrp,work) in zip(st.columns(3),[('Nafisah Nur A','5003241023','Pembersihan data, eksplorasi transaksi, dan visualisasi penjualan.'),('Amanda Farah F','5003241123','Analisis Apriori, interpretasi pola pembelian, dan rekomendasi produk.'),('Gea Artika WinataHO','5003241173','Analisis RFM, segmentasi K-Means, dan pengembangan dashboard.')]):
   with col,panel():
    st.markdown('**'+name+'**')
    st.caption(nrp)
@@ -213,7 +213,7 @@ elif page==2:
   group=r[r.Segment==seg]
   medians=group[['Recency','Frequency','Monetary']].median()
   with panel():
-   st.markdown(f'<div style="border-left:5px solid {colors[j]};padding-left:14px"><strong style="font-size:21px;color:#12396b">{seg}</strong> · {num(len(group))} pelanggan ({num(len(group)*100/len(r),2)}%)<br>{descriptions[j]}</div>',unsafe_allow_html=True)
+   st.markdown(f'<div style="border-left:6px solid {colors[j]};background:{colors[j]}30;color:#132f50;border-radius:14px;padding:18px 22px;margin-bottom:14px;line-height:1.7"><strong style="font-size:21px;color:#12396b">{seg}</strong> · {num(len(group))} pelanggan ({num(len(group)*100/len(r),2)}%)<br>{descriptions[j]}</div>',unsafe_allow_html=True)
    kpi(('Jeda belanja',num(medians.Recency)+' hari'),('Transaksi',num(medians.Frequency)+' kali'),('Total belanja','£'+num(medians.Monetary,2)),('Porsi penjualan',num(prof.loc[seg,'Porsi penjualan'],2)+'%'))
    st.caption('Ide pemasaran · '+strategies[j].split('.')[0]+'.')
  with st.expander('Bandingkan nilai rata-rata keempat segmen'):
@@ -362,8 +362,33 @@ else:
   st.write('VIF setelah transformasi log menunjukkan Recency 1,46, Frequency 3,94 dan Monetary 3,63.')
   chart(px.imshow(r[['Recency','Frequency','Monetary']].corr(method='spearman'),text_auto='.2f',aspect='auto',color_continuous_scale=['#ffd13c','white','#1256af'],zmin=-1,zmax=1),235)
   st.caption('Korelasi Spearman mendekati 1 berarti dua indikator cenderung naik bersama. Nilai negatif menunjukkan arah yang berlawanan.')
- with st.expander('Bagaimana Apriori menemukan pola?'):
-  st.write('33.836 invoice memiliki minimal dua kode berbeda. Dari 4.614 kode, 619 muncul di setidaknya 1% keranjang. Apriori menguji hingga tiga produk. Dari 1.012 aturan awal dengan lift ≥ 1, sebanyak 480 memiliki confidence ≥ 40% dan lift > 1. Analisis per segmen menggunakan support ≥ 2% dan confidence ≥ 50% dengan lift > 1.')
- st.markdown('**Sumber data** · Online Retail II dari Kaggle. Data diolah oleh Kelompok 7.  \nKredit dataset asli · Daqing Chen (2019) · [DOI](https://doi.org/10.24432/C5CG6D) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)')
+ st.subheader('Bagaimana Apriori menemukan pola?')
+ with panel():
+  st.write('Apriori mencari produk yang sering masuk ke keranjang yang sama. Satu nomor transaksi dihitung sebagai satu keranjang, berapa pun jumlah barangnya.')
+  kpi(('Keranjang berisi ≥ 2 produk','33.836'),('Produk yang sering muncul','619'),('Pasangan produk','311'),('Kombinasi tiga produk','65'))
+  st.markdown('**Mengapa mulai dari satu produk?** Jika satu produk muncul kurang dari 339 kali, pasangan yang memuatnya juga tidak mungkin mencapai 339 keranjang. Apriori bisa melewati pasangan itu. Prinsip yang sama berlaku saat mencari kombinasi tiga produk.')
+  st.caption('Batas 339 keranjang berasal dari 1% × 33.836, dibulatkan ke atas. Setiap kode dihitung sekali per keranjang.')
+  st.subheader('Coba lihat dua warna cangkir Regency')
+  direction=st.radio('Pilih warna yang sudah ada di keranjang',['Merah muda','Hijau'],horizontal=True)
+  first,second=('merah muda','hijau') if direction=='Merah muda' else ('hijau','merah muda')
+  pair=a[(a.Segmen=='Semua') & (a.kode_jika_beli.astype(str)=='22698') & (a.kode_maka_beli.astype(str)=='22697')].iloc[0]
+  n=33836
+  na,nb=[round(n*pair[k]) for k in ['antecedent support','consequent support']]
+  if first=='hijau':na,nb=nb,na
+  both=round(n*pair.support)
+  st.markdown(f'<div class="pair"><div><small>Cangkir {first}</small><strong>{num(na)} keranjang</strong></div><span class="arrow">→</span><div class="offer"><small>Juga berisi cangkir {second}</small><strong>{num(both)} keranjang</strong></div></div>',unsafe_allow_html=True)
+  st.markdown(f'**Seberapa sering cangkir {second} ikut dibeli?**')
+  for label,ratio in [(f'Saat cangkir {first} ada',both/na),('Di seluruh keranjang',nb/n)]:
+   st.progress(ratio,text=f'{label}  ·  {num(ratio*100,2)}%')
+  note(f'Dari 100 keranjang berisi cangkir {first}, sekitar {round(100*both/na)} juga berisi cangkir {second}. Coba tawarkan warna {second} sebagai pelengkap.')
+  st.markdown(f'**Support · {num(100*both/n,2)}%** — Kedua warna muncul bersama dalam {both} dari {num(n)} keranjang.')
+  st.markdown(f'**Confidence · {num(100*both/na,2)}%** — Dari {na} keranjang berisi warna {first}, sebanyak {both} juga memuat warna {second}.')
+  st.markdown(f'**Lift · {num(both*n/(na*nb),2)}×** — Warna {second} muncul {num(both*n/(na*nb),2)} kali lebih sering saat warna {first} ada dibandingkan rata-rata keseluruhan.')
+  st.caption('Ganti warna awal untuk melihat mengapa confidence berubah. Jumlah keranjang berisi kedua warna tetap sama, tetapi jumlah keranjang yang menjadi pembanding berbeda.')
+ with st.expander('Bagaimana 480 aturan dipilih?'):
+  st.write('Dari 1.012 aturan awal dengan lift minimal 1, sebanyak 480 memenuhi tiga syarat berikut.')
+  st.markdown('- Kombinasi muncul dalam minimal 1% keranjang.\n- Pelengkap hadir pada minimal 40% keranjang yang memuat produk awal.\n- Pelengkap lebih sering muncul saat produk awal ada dibandingkan rata-rata (lift > 1).')
+  st.caption('Untuk analisis tiap segmen, batas support sebesar 2%, confidence 50%, dan lift di atas 1.')
+ st.markdown('**Sumber data** · [Online Retail II di Kaggle](https://www.kaggle.com/datasets/tunguz/online-retail-ii). Data diolah oleh Kelompok 7.  \nKredit dataset asli · Daqing Chen (2019) · [DOI](https://doi.org/10.24432/C5CG6D) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)')
  save(steps,'pembersihan data')
  save(a,'semua aturan')
