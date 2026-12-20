@@ -5,11 +5,7 @@ import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 from html import escape
-st.set_page_config(
-    page_title="Teman Belanja",
-    page_icon="🛒",
-    layout="wide"
-)
+st.set_page_config(page_title="Teman Belanja",layout="wide")
 P=Path(__file__).parent/'data'
 st.markdown("""<style>
 .stApp{background:radial-gradient(ellipse at 90% 0%,#fff1bb,transparent 32%),radial-gradient(ellipse at 25% 20%,#d9ecff,transparent 55%),#f3f8ff;background-attachment:fixed}
@@ -117,11 +113,35 @@ if page==6:
  st.write('Tim pemasaran dapat memakai dashboard ini untuk menentukan sasaran promosi, memilih produk pelengkap, dan merancang paket yang bisa diuji.')
  kpi(('Pelanggan',num(len(r))),('Transaksi',num(d.Invoice.nunique())),('Segmen',str(len(S))),('Aturan umum',num((a.Segmen=='Semua').sum())))
  st.caption('[Online Retail II di Kaggle](https://www.kaggle.com/datasets/tunguz/online-retail-ii) · 1 Desember 2009–9 Desember 2011 · Nilai belanja dalam pound sterling (£)')
- st.subheader('Alur proyek')
- for title,desc,target in [('Persiapan data','Hapus duplikat, pembatalan, dan baris yang tidak memenuhi kriteria.',5),('Eksplorasi transaksi','Temukan kapan, di mana, dan produk apa yang paling banyak dibeli.',1),('Segmentasi pelanggan','RFM merangkum jeda, frekuensi, dan nilai belanja. K-Means mengelompokkan pelanggan dengan pola serupa.',2),('Pola pembelian','Apriori mencari kombinasi produk dalam satu transaksi, baik secara keseluruhan maupun per segmen.',3),('Strategi pemasaran','Pilih segmen dan produk untuk menyusun ide penawaran.',4)]:
-  left,right=st.columns([1,2])
-  left.button(title,key='go'+str(target),on_click=change,args=(target,),use_container_width=True)
-  right.write(desc)
+ with st.container(key='alurproyek'):
+  st.markdown("""<style>
+.st-key-alurproyek{container-type:inline-size;background:linear-gradient(130deg,#fff7dd 0%,#fff 35%,#fff 68%,#e0efff);border:1px solid #fff;border-radius:22px;padding:26px 16px;box-shadow:0 8px 22px #1438650a}
+.st-key-alurproyek h2{text-align:center;color:#103e82;font-size:clamp(26px,3vw,38px);padding:0!important;margin:0!important}
+.st-key-alurproyek [data-testid="stHorizontalBlock"]{gap:0!important;flex-wrap:nowrap!important;position:relative}
+.st-key-alurproyek [data-testid="stColumn"]{flex:1 1 0!important;width:0!important;min-width:0!important;position:relative}
+.st-key-alurproyek button{position:relative;display:flex!important;align-items:flex-start!important;padding:47px 4px 0!important;height:230px!important;border:0!important;box-shadow:none!important;background:linear-gradient(#344e77,#344e77) center center/100% 2px no-repeat!important;color:#173b68!important;overflow:visible!important}
+.st-key-alurproyek button p{font-size:15px!important;line-height:1.3!important;font-weight:700!important;white-space:normal!important;text-align:center}
+.st-key-alurproyek button:before{content:var(--step);position:absolute;left:50%;transform:translateX(-50%);bottom:10px;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;background:#ffca38;color:#102f5c;font-size:19px;font-weight:800;box-shadow:0 0 0 4px white,0 4px 12px #173b6822;z-index:2}
+.st-key-alurproyek button:after{content:"";position:absolute;top:calc(50% - 6px);left:calc(50% - 6px);width:12px;height:80px;background:radial-gradient(circle at 50% 6px,#f39e08 5px,transparent 6px),linear-gradient(#344e77,#344e77) center/2px 100% no-repeat}
+.st-key-alurproyek [data-testid="stColumn"]:nth-child(odd) button{padding-top:135px!important}
+.st-key-alurproyek [data-testid="stColumn"]:nth-child(odd) button:before{bottom:auto;top:10px}
+.st-key-alurproyek [data-testid="stColumn"]:nth-child(odd) button:after{transform:rotate(180deg);top:calc(50% - 74px)}
+.st-key-alurproyek button:hover:before{background:#145bc2;color:white}
+.st-key-alurproyek button:hover p{text-decoration:underline}
+@container (max-width:760px){
+.st-key-alurproyek [data-testid="stHorizontalBlock"]{flex-direction:column!important}
+.st-key-alurproyek [data-testid="stColumn"]{width:100%!important;flex:auto!important}
+.st-key-alurproyek [data-testid="stColumn"]:nth-child(n) button{height:68px!important;padding:0 4px 0 66px!important;align-items:center!important;justify-content:flex-start!important;background:linear-gradient(#344e77,#344e77) 26px center/2px 100% no-repeat!important}
+.st-key-alurproyek [data-testid="stColumn"]:nth-child(n) button:before{left:27px;top:13px;bottom:auto}
+.st-key-alurproyek button:after{display:none}
+.st-key-alurproyek button p{text-align:left}
+}
+</style><h2>Alur Proyek</h2>""",unsafe_allow_html=True)
+  stages=[('Persiapan Data',5,'Bersihkan transaksi sebelum dianalisis.'),('Eksplorasi Transaksi',1,'Lihat tren penjualan dan produk terlaris.'),('Profil RFM',2,'Ukur jeda, frekuensi, dan nilai belanja.'),('Segmentasi K-Means',2,'Bandingkan empat kelompok pelanggan.'),('Pola Pembelian',3,'Temukan produk yang sering dibeli bersama dengan Apriori.'),('Strategi Pemasaran',4,'Pilih penawaran untuk setiap segmen.')]
+  st.markdown('<style>'+''.join(f'.st-key-alurproyek .st-key-langkah{i}{{--step:"{i:02d}"}}' for i in range(1,7))+'</style>',unsafe_allow_html=True)
+  for i,(col,(label,target,tip)) in enumerate(zip(st.columns(6),stages),1):
+   col.button(label,key=f'langkah{i}',on_click=change,args=(target,),use_container_width=True,help=tip)
+  st.markdown('<div style="text-align:center;color:#425d81;font-size:14px">Pilih tahap untuk melihat hasil analisisnya.</div>',unsafe_allow_html=True)
  st.button('Lihat ringkasan hasil',type='primary',on_click=change,args=(0,))
  st.subheader('Kelompok 7')
  st.markdown('**Pembagian tugas**')
