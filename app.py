@@ -5,7 +5,7 @@ import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 from html import escape
-st.set_page_config(page_title="Teman Belanja",layout="wide")
+st.set_page_config(page_title="Teman Belanja",page_icon = "🛒",layout="wide")
 P=Path(__file__).parent/'data'
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Lilita+One&display=swap');
