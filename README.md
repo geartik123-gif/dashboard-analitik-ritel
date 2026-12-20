@@ -1,55 +1,63 @@
-# Dashboard Analitik Ritel
-Final Project Data Mining dan Visualisasi · Kelompok 7 · Statistika ITS
+# 🛍️ Teman Belanja
+### Segmentasi Pelanggan dan Pola Pembelian
 
-Analisis Online Retail II (1 Desember 2009–9 Desember 2011): RFM, K-Means, dan Market Basket Analysis (Apriori). Semua tabel hasil analisis telah disiapkan; aplikasi tidak melatih ulang model ketika dibuka.
+Final Project Data Mining dan Visualisasi  
+Departemen Statistika, Institut Teknologi Sepuluh Nopember
 
-## 1. Menjalankan di laptop
-1. Ekstrak ZIP. Buka folder Ritel yang berisi app.py.
-2. Pastikan Python 3.11 atau 3.12 tersedia. Disarankan membuat virtual environment.
-3. Di terminal pada folder Ritel, jalankan:
+## Tentang Proyek
 
-```bash
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
-```
+Setiap pelanggan memiliki kebiasaan belanja yang berbeda. Ada yang rutin bertransaksi, ada yang baru mulai berbelanja, dan ada pula yang sudah lama tidak kembali.
 
-Di Windows, alternatifnya klik dua kali Jalankan.bat. Pemasangan pertama memerlukan internet. Biarkan terminal tetap terbuka; tekan Ctrl+C untuk berhenti.
+Teman Belanja merupakan dashboard interaktif yang dirancang untuk membantu pelaku bisnis memahami karakteristik pelanggan, mengenali produk yang sering dibeli bersamaan, serta menentukan strategi pemasaran yang lebih tepat sasaran.
 
-## 2. Deployment ke GitHub dan Streamlit Community Cloud
-1. Buat repositori GitHub (misalnya dashboard-analitik-ritel). Pertimbangkan repositori privat untuk membatasi akses ke data transaksi.
-2. Ekstrak ZIP. Unggah SELURUH isi folder Ritel ke root repositori, termasuk folder data/ dan .streamlit/. Jangan unggah ZIP saja. Gunakan Git atau GitHub Desktop agar folder tersembunyi .streamlit tidak tertinggal.
-3. Commit dan push ke branch main.
-4. Buka https://share.streamlit.io/, masuk menggunakan akun yang memiliki akses ke repositori, lalu buat aplikasi.
-5. Pilih repositori, branch main, dan main file path app.py. Jika Ritel diletakkan sebagai subfolder repositori, main file path adalah Ritel/app.py.
-6. Pilih Python 3.12 bila opsi tersedia, lalu deploy. Streamlit memasang pustaka dari requirements.txt secara otomatis.
-7. Buka tautan aplikasi dan periksa seluruh menu. Jika muncul error, lihat log aplikasi; pastikan nama file di data/ persis seperti daftar di bawah.
-   
-Periksa pengaturan akses aplikasi sebelum membagikan URL. Aplikasi berisi customer ID historis dari dataset publik dan riwayat transaksi; tidak ada autentikasi tambahan di dalam app.py.
+## Dataset
 
-## 3. Isi paket
-- app.py — aplikasi dan desain glassmorphism putih, biru, kuning; enam halaman.
-- requirements.txt — daftar dependensi Python.
-- .streamlit/config.toml — pengaturan tema.
-- Jalankan.bat — peluncur Windows.
-- data/transactions.parquet — 776.577 baris transaksi bersih.
-- data/rfm_segments.parquet — 5.852 profil RFM, cluster, segmen, koordinat PCA.
-- data/cluster_evaluation.csv — evaluasi K-Means k=2 sampai 10.
-- data/frequent_itemsets.csv — 995 itemset keseluruhan.
-- data/association_rules.csv — 480 aturan keseluruhan dan 89 aturan per segmen; kolom Segmen membedakannya.
-- VALIDASI.md — pemeriksaan angka terhadap output notebook.
+Dashboard ini menggunakan dataset [Online Retail II](https://www.kaggle.com/datasets/tunguz/online-retail-ii) dari Kaggle dengan periode transaksi 1 Desember 2009 hingga 9 Desember 2011.
 
-## 4. Cara memakai dashboard
-- Ringkasan: KPI, kontribusi penjualan segmen, tren.
-- Eksplorasi transaksi: filter periode, negara, segmen; peringkat, heatmap, unduhan CSV.
-- Segmen pelanggan: contoh ID 12347, ringkasan RFM, boxplot, PCA, heatmap profil.
-- Pola pembelian: filter support, confidence, lift, produk/ukuran kombinasi; grafik dan daftar aturan.
-- Rekomendasi: pilih segmen dan produk, tampilkan produk pelengkap dan strategi pemasaran.
-- Data & metode: pembersihan, evaluasi k, indikator RFM, penjelasan Apriori.
+| Informasi | Jumlah |
+|---|---:|
+| Data transaksi bersih | 776.577 |
+| Pelanggan | 5.852 |
+| Transaksi unik | 36.594 |
+| Kode produk | 4.619 |
+| Negara | 41 |
 
-Filter transaksi hanya memengaruhi halaman Eksplorasi transaksi. Segmen dan aturan asosiasi dihitung dari seluruh periode, bukan dihitung ulang setelah filter tanggal. Keranjang Apriori memuat sedikitnya dua kode produk berbeda. CSV menyimpan support dan confidence sebagai proporsi 0–1. Nilai penjualan dalam GBP (£), bukan laba. Hubungan historis bukan jaminan bahwa promosi akan efektif.
+## Metode Analisis
 
-## 5. Sumber
-Notebook Syntax_FP_DMV (1).ipynb dan PPT FINAL PROJECT DMV Kelompok 7.
-Chen, D. (2019). Online Retail II. UCI Machine Learning Repository. https://doi.org/10.24432/C5CG6D — CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+- **RFM** — Mengidentifikasi perilaku pelanggan berdasarkan waktu pembelian terakhir, frekuensi transaksi, dan total pengeluaran.
+- **K-Means Clustering** — Mengelompokkan pelanggan berdasarkan kemiripan perilaku belanja.
+- **Market Basket Analysis (Apriori)** — Mengidentifikasi kombinasi produk yang sering dibeli bersamaan.
 
-Data telah dibersihkan, nama produk diseragamkan, dan diproses sesuai analisis kelompok.
+## Fitur Dashboard
+
+| Menu | Deskripsi |
+|---|---|
+| Beranda | Latar belakang, tujuan, dan alur proyek |
+| Ringkasan | Gambaran umum penjualan dan pelanggan |
+| Eksplorasi Transaksi | Tren penjualan, produk terlaris, dan waktu transaksi |
+| Segmen Pelanggan | Karakteristik dan kontribusi setiap segmen |
+| Pola Pembelian | Hubungan dan kombinasi antarproduk |
+| Rekomendasi | Rekomendasi produk dan strategi pemasaran |
+| Data & Metode | Pengolahan data dan penjelasan metode analisis |
+
+## Teknologi
+
+Python · Streamlit · Pandas · NumPy · Plotly
+
+## Tim Pengembang
+
+**Kelompok 7 — Statistika ITS**
+
+| Nama | NRP |
+|---|---|
+| Nafisah Nur A | 5003241023 |
+| Amanda Farah F | 5003241123 |
+| Gea Artika Winata HO | 5003241173 |
+
+## Akses Dashboard
+
+[Akses Teman Belanja](https://geartik123-gif-dashboard-analitik-ritel-app-ygfvhf.streamlit.app/)
+
+---
+
+© 2026 Kelompok 7 · Data Mining dan Visualisasi · Statistika ITS
