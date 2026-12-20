@@ -5,7 +5,7 @@ import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 from html import escape
-st.set_page_config(page_title="Teman Belanja",layout="wide")
+st.set_page_config(page_title="Teman Belanja",page_icon = "🛒"layout="wide")
 P=Path(__file__).parent/'data'
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Poppins:wght@400;500;600;700;800&display=swap');
@@ -172,7 +172,7 @@ if page==6:
 .tm-id{display:inline-block;margin:9px auto 14px;background:var(--wash);color:var(--ink);border-radius:20px;padding:4px 13px;font-size:13px;font-weight:600}
 .tm-role{padding:0 22px 26px;font-size:15px;line-height:1.6;color:#354f6b;text-wrap:pretty}
 @container(max-width:760px){.tm-grid{grid-template-columns:1fr}}
-</style><section class="tm-wrap"><h2>Tim Pengembang</h2><div class="tm-sub">Kelompok 7 · Statistika ITS</div><div class="tm-grid">"""+''.join(cards)+'</div></section>',unsafe_allow_html=True)
+</style><section class="tm-wrap"><h2>Tim Pengembang</h2><div class="tm-sub">Kelompok 7</div><div class="tm-grid">"""+''.join(cards)+'</div></section>',unsafe_allow_html=True)
 elif page==0:
 
  st.markdown("""<div class="hero"><small>TEMAN BELANJA · RINGKASAN</small><b>Segmentasi Pelanggan dan Pola Pembelian</b><span>Memahami karakteristik pelanggan dan keterkaitan produk untuk mendukung strategi pemasaran yang tepat sasaran.</span>
