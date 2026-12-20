@@ -5,7 +5,7 @@ import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 from html import escape
-st.set_page_config(page_title="Dashboard Analitik Ritel",layout="wide")
+st.set_page_config(page_title="Teman Belanja",layout="wide")
 P=Path(__file__).parent/'data'
 st.markdown("""<style>
 .stApp{background:radial-gradient(ellipse at 90% 0%,#fff1bb,transparent 32%),radial-gradient(ellipse at 25% 20%,#d9ecff,transparent 55%),#f3f8ff;background-attachment:fixed}
@@ -34,8 +34,8 @@ header[data-testid=stHeader]{background:transparent}
 [data-testid=stSidebar] button[kind=secondary]{background:transparent}
 [data-testid=stSidebar] button:hover{background:#daeaff;color:#123665}
 .hero{background:linear-gradient(112deg,#092e67,#125dc2 71%,#358ad9);border-radius:24px;position:relative;overflow:hidden;padding:30px;color:white;box-shadow:0 14px 28px #145fc122}
-.hero b{font-size:clamp(24px,2.4vw,38px);line-height:1.12;display:block;margin:10px 0;max-width:72%;letter-spacing:-.8px}
-.hero span{display:block;max-width:69%;color:#e3efff;font-size:15px}
+.hero b{font-size:clamp(24px,2.4vw,38px);line-height:1.12;display:block;margin:10px 0;max-width:95%;letter-spacing:-.8px}
+.hero span{display:block;max-width:95%;color:#e3efff;font-size:15px}
 .hero small,.brand{font-weight:800;letter-spacing:1.8px;color:#ffda57}
 .art{position:absolute;right:4%;top:12%;height:78%;width:23%}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:4px 0}
@@ -46,7 +46,7 @@ header[data-testid=stHeader]{background:transparent}
 h2,h3{letter-spacing:-.6px}
 @media(max-width:950px){.kpis{grid-template-columns:1fr 1fr}.art{display:none}.hero b,.hero span{max-width:100%}.tile{padding:12px}}
 .band{display:grid;grid-template-columns:8em minmax(30px,1fr) 4.5em;align-items:center;gap:8px;font-size:14px;color:#15375f}.band b{text-align:right}.hours{width:100%;font-size:14px;font-variant-numeric:tabular-nums}.hours td,.hours th{padding:10px 6px!important;text-align:center!important;white-space:nowrap;border:2px solid white!important}.hours th{background:#edf4fc;color:#123968}.hours th:first-child{position:sticky;left:0}.block-container{padding-top:5rem}.tile{overflow-wrap:anywhere}
-</style>""",unsafe_allow_html=True)
+.hero:has(.art) b,.hero:has(.art) span{max-width:72%}@media(max-width:950px){.hero:has(.art) b,.hero:has(.art) span{max-width:100%}} [data-testid=stSidebar] button[kind=primary]{background:#155ec4;color:white}</style>""",unsafe_allow_html=True)
 @st.cache_resource
 def load():
  d=pd.read_parquet(P/'transactions.parquet')
@@ -71,16 +71,18 @@ def chart(g,h=330):
 def save(x,name):st.download_button('Unduh '+name+' · CSV',x.to_csv(index=False).encode('utf-8-sig'),name+'.csv','text/csv',icon=':material/download:')
 def panel():return st.container(border=True)
 def change(i):st.session_state.page=i
-page=st.session_state.setdefault('page',0)
-menus=['Ringkasan','Eksplorasi transaksi','Segmen pelanggan','Pola pembelian','Rekomendasi','Data & metode']
+def suggest(group):st.session_state.rec_seg=group;change(4)
+page=st.session_state.setdefault('page',6)
+menus=['Ringkasan','Eksplorasi Transaksi','Segmen Pelanggan','Pola Pembelian','Rekomendasi','Data & Metode','Beranda']
 with st.sidebar:
- st.markdown('<div style="color:#103e82;font-size:20px;font-weight:850;line-height:1.2;border-left:6px solid #ffcd37;padding-left:12px">DASHBOARD<br>ANALITIK RITEL</div>',unsafe_allow_html=True)
+ st.markdown('<div style="color:#103e82;font-size:20px;font-weight:850;line-height:1.2;border-left:6px solid #ffcd37;padding-left:12px">Teman Belanja</div>',unsafe_allow_html=True)
  st.caption('Online Retail II  /  2009–2011')
  st.divider()
- for i,ic in enumerate(['space_dashboard','monitoring','groups','shopping_basket','tips_and_updates','database']):
+ for i in [6,0,1,2,3,4,5]:
+  ic=['space_dashboard','monitoring','groups','shopping_basket','tips_and_updates','database','home'][i]
   st.button(menus[i],icon=f':material/{ic}:',type='primary' if i==page else 'secondary',on_click=change,args=(i,),use_container_width=True)
  st.divider()
- st.caption('Kelompok 7  ·  Statistika ITS  \nData Mining dan Visualisasi')
+
  st.caption('Nilai penjualan dalam pound sterling (£).')
 prof=r.groupby('Segment').agg(Pelanggan=('CustomerID','size'),Penjualan=('Monetary','sum')).loc[S]
 prof['Porsi pelanggan']=prof.Pelanggan/len(r)*100
@@ -101,9 +103,32 @@ def trend(x):
  with st.expander('Lihat nilai setiap bulan'):
   st.dataframe(pd.DataFrame({'Bulan':dates,metric:[fmt(v) for v in z[metric]]}),hide_index=True)
  st.caption('Bulan pertama atau terakhir bisa tidak lengkap. Data berakhir pada 9 Desember 2011.')
-if page:st.header(menus[page])
-if page==0:
- st.markdown("""<div class="hero"><small>DASHBOARD ANALITIK RITEL</small><b>Segmentasi Pelanggan dan Pola Pembelian</b><span>Memahami karakteristik pelanggan dan keterkaitan produk untuk mendukung strategi pemasaran yang tepat sasaran.</span>
+intro=['Siapa yang paling banyak menyumbang penjualan?','Temukan waktu belanja tersibuk, pasar utama, dan produk terlaris.','Kenali siapa yang sering kembali dan siapa yang mulai jarang berbelanja.','Produk apa yang sering masuk ke keranjang yang sama?','Pilih segmen dan isi keranjang untuk menemukan produk pelengkap.','Telusuri cara kami membersihkan data dan membentuk segmen.','Dari kebiasaan belanja ke pilihan produk yang relevan.']
+if page!=0:
+ title='Final Project | Data Mining dan Visualisasi' if page==6 else menus[page]
+ st.markdown(f'<div class="hero"><small>TEMAN BELANJA · {menus[page].upper()}</small><b>{title}</b><span>{intro[page]}</span></div>',unsafe_allow_html=True)
+if page==6:
+ st.subheader('Siapa yang perlu dijangkau, dan apa yang bisa ditawarkan?')
+ st.write('Pelanggan yang rutin membeli dan pelanggan yang sudah lama tidak kembali membutuhkan pendekatan berbeda. Kami mengelompokkan pelanggan berdasarkan kebiasaan belanja, lalu mencari produk yang sering mereka beli bersama.')
+ st.write('Tim pemasaran dapat memakai dashboard ini untuk menentukan sasaran promosi, memilih produk pelengkap, dan merancang paket yang bisa diuji.')
+ kpi(('Pelanggan',num(len(r))),('Transaksi',num(d.Invoice.nunique())),('Segmen',str(len(S))),('Aturan umum',num((a.Segmen=='Semua').sum())))
+ st.caption('Online Retail II · Kaggle · 1 Desember 2009–9 Desember 2011 · Nilai belanja dalam pound sterling (£)')
+ st.subheader('Alur proyek')
+ for title,desc,target in [('Persiapan data','Hapus duplikat, pembatalan, dan baris yang tidak memenuhi kriteria.',5),('Eksplorasi transaksi','Temukan kapan, di mana, dan produk apa yang paling banyak dibeli.',1),('Segmentasi pelanggan','RFM merangkum jeda, frekuensi, dan nilai belanja. K-Means mengelompokkan pelanggan dengan pola serupa.',2),('Pola pembelian','Apriori mencari kombinasi produk dalam satu transaksi, baik secara keseluruhan maupun per segmen.',3),('Strategi pemasaran','Pilih segmen dan produk untuk menyusun ide penawaran.',4)]:
+  left,right=st.columns([1,2])
+  left.button(title,key='go'+str(target),on_click=change,args=(target,),use_container_width=True)
+  right.write(desc)
+ st.button('Lihat ringkasan hasil',type='primary',on_click=change,args=(0,))
+ st.subheader('Kelompok 7')
+ st.caption('Usulan pembagian peran')
+ for col,(name,nrp,work) in zip(st.columns(3),[('Nafisah Nur A','5003241023','Pembersihan data, eksplorasi transaksi, dan visualisasi penjualan.'),('Amanda Farah F','5003241123','Analisis RFM, evaluasi K-Means, dan interpretasi segmen.'),('Gea Artika WinataHO','5003241173','Analisis Apriori, rekomendasi produk, dan pengembangan dashboard.')]):
+  with col,panel():
+   st.markdown('**'+name+'**')
+   st.caption(nrp)
+   st.write(work)
+elif page==0:
+
+ st.markdown("""<div class="hero"><small>TEMAN BELANJA · RINGKASAN</small><b>Segmentasi Pelanggan dan Pola Pembelian</b><span>Memahami karakteristik pelanggan dan keterkaitan produk untuk mendukung strategi pemasaran yang tepat sasaran.</span>
  <svg class="art" viewBox="0 0 210 154"><circle cx="115" cy="78" r="73" fill="#ffffff12"/><g transform="rotate(9 120 80)"><rect x="76" y="18" width="117" height="116" rx="21" fill="#ffffff22" stroke="#ffffff66"/><path d="M88 96L120 72 142 81 177 41" stroke="#fff" stroke-width="6" fill="none"/></g><g transform="rotate(-9 80 90)"><rect x="14" y="57" width="123" height="89" fill="#ffcf39" rx="16"/><path d="M51 76V54a24 24 0 0 1 48 0V76" fill="none" stroke="#ffeb99" stroke-width="10" stroke-linecap="round"/><path d="M51 123v-12m24 12V99m24 24V87" stroke="#163f82" stroke-width="12" stroke-linecap="round"/></g></svg></div>""",unsafe_allow_html=True)
  kpi(('Total penjualan','£'+num(d.TotalPrice.sum()/1e6,2)+' juta'),('Pelanggan',num(len(r))),('Transaksi',num(d.Invoice.nunique())),('Kode produk',num(d.StockCode.nunique())))
  st.subheader('Champions menyumbang 71,58% penjualan meski hanya 18,97% pelanggan')
@@ -181,10 +206,21 @@ elif page==2:
    note(f'{cid} · {v.Segment} · {v.Recency} hari sejak belanja terakhir · {v.Frequency} transaksi · £{num(v.Monetary,2)}')
    with st.expander('Riwayat pembelian'):
     st.dataframe(d.loc[d.CustomerID==cid,['InvoiceDate','Invoice','Description','Quantity','TotalPrice']].sort_values('InvoiceDate',ascending=False),hide_index=True)
- seg=st.selectbox('Profil segmen',S,index=S.index(v.Segment) if cid and len(u) else 0)
- x=r[r.Segment==seg]
- kpi(('Pelanggan',num(len(x))),('Jeda rata-rata',num(x.Recency.mean(),1)+' hari'),('Rerata transaksi',num(x.Frequency.mean(),1)),('Rerata belanja','£'+num(x.Monetary.mean(),2)))
- note(strategies[S.index(seg)])
+ st.subheader('Empat segmen, empat kebiasaan belanja')
+ st.write('Angka berikut adalah median per pelanggan. Jeda dihitung sejak pembelian terakhir hingga 10 Desember 2011. Semakin kecil jedanya, semakin baru pelanggan berbelanja.')
+ descriptions=['Paling sering kembali dan paling banyak berbelanja.','Pernah berbelanja berulang kali, tetapi sudah lama tidak kembali.','Baru saja berbelanja, dengan frekuensi yang masih rendah.','Umumnya hanya sekali berbelanja dan paling lama tidak kembali.']
+ for j,seg in enumerate(S):
+  group=r[r.Segment==seg]
+  medians=group[['Recency','Frequency','Monetary']].median()
+  with panel():
+   st.markdown(f'<div style="border-left:5px solid {colors[j]};padding-left:14px"><strong style="font-size:21px;color:#12396b">{seg}</strong> · {num(len(group))} pelanggan ({num(len(group)*100/len(r),2)}%)<br>{descriptions[j]}</div>',unsafe_allow_html=True)
+   kpi(('Jeda belanja',num(medians.Recency)+' hari'),('Transaksi',num(medians.Frequency)+' kali'),('Total belanja','£'+num(medians.Monetary,2)),('Porsi penjualan',num(prof.loc[seg,'Porsi penjualan'],2)+'%'))
+   st.caption('Ide pemasaran · '+strategies[j].split('.')[0]+'.')
+ with st.expander('Bandingkan nilai rata-rata keempat segmen'):
+  st.dataframe(r.groupby('Segment')[['Recency','Frequency','Monetary']].mean().loc[S].round(2).rename(columns={'Recency':'Jeda (hari)','Frequency':'Transaksi','Monetary':'Belanja (£)'}),use_container_width=True)
+
+
+
  with panel():
   st.subheader('Bagaimana sebaran perilaku belanja?')
   field=st.radio('Indikator',['Recency','Frequency','Monetary'],horizontal=True)
@@ -203,19 +239,25 @@ elif page==2:
   z=np.log1p(r[['Recency','Frequency','Monetary']])
   chart(px.imshow(((z-z.mean())/z.std(ddof=0)).groupby(r.Segment).mean().loc[S].rename(index=dict(zip(S,short))),text_auto='.2f',color_continuous_scale=['#ffcc44','white','#185cb5'],color_continuous_midpoint=0,aspect='auto'),245)
   st.caption('Biru menunjukkan nilai di atas rata-rata setelah transformasi, kuning di bawahnya. Recency rendah berarti pelanggan baru saja berbelanja.')
- save(x,'profil pelanggan')
+ with st.expander('Unduh profil pelanggan'):
+  subset=st.multiselect('Segmen yang disertakan dalam CSV',S,default=S)
+  if subset:save(r[r.Segment.isin(subset)],'profil pelanggan')
 elif page in (3,4):
  if page==4:
   one,two=st.columns([1,2])
-  seg=one.selectbox('Segmen pelanggan',['Semua']+S,index=1)
+  seg=one.selectbox('Segmen pelanggan',['Semua']+S,index=1,key='rec_seg')
  else:
   seg=st.selectbox('Kelompok pelanggan',['Semua']+S)
  x=a[a.Segmen==seg].copy()
- if page==3:st.caption('Keranjang berisi minimal dua kode produk berbeda. '+('Seluruh pasar · support ≥ 1%, confidence ≥ 40%, lift > 1.' if seg=='Semua' else 'Per segmen · support ≥ 2%, confidence ≥ 50%, lift > 1.'))
  if page==3:
-  st.subheader('Produk apa yang sering dibeli bersamaan?')
-  st.write('Support menunjukkan persentase keranjang yang memuat kombinasi produk. Confidence melihat berapa persen keranjang berisi produk awal yang juga berisi produk pelengkap. Lift di atas 1 berarti keduanya muncul bersama lebih sering dari perkiraan jika pembelian saling bebas.')
-  with panel():
+  st.write('Pilih kelompok pelanggan untuk melihat isi keranjang mereka. Analisis mencakup transaksi dengan setidaknya dua kode produk berbeda.')
+  with st.expander('Saring kombinasi berdasarkan produk atau persentase'):
+   st.caption('Support mengukur seberapa umum kombinasi itu. Confidence mengukur seberapa sering pelengkap ikut dibeli saat produk awal ada. Lift membandingkannya dengan rata-rata kelompok.')
+
+
+
+
+
    l,m,n=st.columns(3)
    sup=l.slider('Support minimum (%)',1. if seg=='Semua' else 2.,10.,step=.1)
    conf=m.slider('Confidence minimum (%)',40 if seg=='Semua' else 50,100)
@@ -225,36 +267,52 @@ elif page in (3,4):
    mask=(x.support>=sup/100)&(x.confidence>=conf/100)&(x.lift>=lift)
    if q:mask &= x[['jika_beli','maka_beli','kode_jika_beli','kode_maka_beli']].astype(str).agg(' '.join,axis=1).str.upper().str.contains(q,regex=False)
    if count!='Semua':mask &= (x.kode_jika_beli+' + '+x.kode_maka_beli).str.count(r'\+')==count-1
-   y=x[mask].copy()
-   st.write(f'{len(y)} dari {len(x)} aturan sesuai filter.')
-   if len(y):
-    y['Support (%)']=100*y.support
-    y['Confidence (%)']=100*y.confidence
-    best=y.sort_values(['confidence','support'],ascending=False).iloc[0]
-    st.subheader('Produk pelengkap yang paling sering ikut dibeli')
-    st.write(f"**{best.jika_beli}** → **{best.maka_beli}**")
-    note(f"Dari 100 keranjang berisi produk awal, sekitar {round(best.confidence*100)} juga memuat produk pelengkap. Kombinasi ini muncul di {num(best.support*100,2)}% seluruh keranjang dalam kelompok pilihan.")
-    kpi(('Aturan sesuai filter',num(len(y))),('Support',num(best.support*100,2)+'%'),('Confidence',num(best.confidence*100,2)+'%'),('Lift',num(best.lift,2)+'×'))
-    st.subheader('Seberapa umum dan konsisten tiap kombinasi?')
-    chart(px.scatter(y,x='Support (%)',y='Confidence (%)',color='lift',labels={'lift':'Lift (×)'},hover_data=['jika_beli','maka_beli'],color_continuous_scale=['#ffc836','#1159b9']).update_xaxes(ticksuffix='%').update_yaxes(ticksuffix='%'),460)
-    st.caption('Setiap titik adalah satu aturan. Semakin ke kanan, semakin umum kombinasinya. Semakin tinggi, semakin sering produk pelengkap ikut dibeli ketika produk awal ada.')
-    st.dataframe(y[['jika_beli','maka_beli','Support (%)','Confidence (%)','lift']].sort_values('lift',ascending=False).round(2).rename(columns={'jika_beli':'Produk awal','maka_beli':'Produk pelengkap'}),hide_index=True,use_container_width=True)
-    save(y,'aturan terpilih')
-    with st.expander('Jaringan produk pelengkap'):
-     start=st.selectbox('Produk awal untuk peta',y.jika_beli.unique())
-     sub=y[y.jika_beli==start].nlargest(6,'lift')
-     st.write('Setiap garis menghubungkan produk awal dengan satu rekomendasi. Angka pada garis menunjukkan lift.')
-     graph=go.Figure()
-     for j,rec in enumerate(sub.itertuples()):
-      graph.add_scatter(x=[0,1],y=[(len(sub)-1)/2,j],mode='lines+markers',line=dict(color='#6ca6ee',width=3),marker=dict(size=14,color=['#ffce35','#1764cc']),hoverinfo='skip')
-      graph.add_annotation(x=.56,y=.44*(len(sub)-1)/2+.56*j,text=num(rec.lift,2)+'×',showarrow=False,bgcolor='white')
-      graph.add_annotation(x=1,y=j,text=str(j+1),showarrow=False,xshift=20)
-     graph.update_layout(showlegend=False)
-     graph.update_xaxes(visible=False,range=[-.1,1.17])
-     graph.update_yaxes(visible=False,range=[-.4,len(sub)-.6])
-     chart(graph,150+40*len(sub))
-     for j,label in enumerate(sub.maka_beli):st.write(f'{j+1}. {label}')
-   else:st.info('Longgarkan filter untuk menemukan aturan lain.')
+  y=x[mask].copy()
+  st.write(f'{len(y)} dari {len(x)} aturan sesuai filter.')
+  if len(y):
+   y['Support (%)']=100*y.support
+   y['Confidence (%)']=100*y.confidence
+   best=y.sort_values(['confidence','support'],ascending=False).iloc[0]
+   st.subheader('Pelengkap yang paling sering ikut dibeli saat produk awal ada')
+   total={'Semua':33836,S[0]:20271,S[1]:7429,S[2]:3460,S[3]:2676}[seg]
+   both=round(total*best.support)
+   base=round(total*best['antecedent support'])
+   st.markdown(f'<div class="pair"><div><small>Jika membeli</small><strong>{escape(best.jika_beli.title())}</strong></div><span class="arrow">→</span><div class="offer"><small>Sering juga membeli</small><strong>{escape(best.maka_beli.title())}</strong></div></div>',unsafe_allow_html=True)
+   note(f'Dari {num(base)} keranjang berisi produk awal, {num(both)} juga memuat pelengkap ({num(best.confidence*100,2)}%). Di seluruh kelompok, kombinasi ini ditemukan dalam {num(both)} dari {num(total)} keranjang.')
+   st.button('Cari ide penawaran untuk kelompok ini',on_click=suggest,args=(seg,),type='primary')
+
+
+
+   st.subheader('Seberapa umum dan konsisten tiap kombinasi?')
+   chart(px.scatter(y,x='Support (%)',y='Confidence (%)',color='lift',labels={'lift':'Lift (×)'},hover_data=['jika_beli','maka_beli'],color_continuous_scale=['#ffc836','#1159b9']).update_xaxes(ticksuffix='%').update_yaxes(ticksuffix='%'),460)
+   st.caption('Setiap titik mewakili satu aturan. Makin ke kanan, makin banyak keranjang memuat kombinasi itu. Makin tinggi, makin sering pelengkap ikut dibeli. Biru lebih gelap berarti hubungan lebih kuat.')
+   st.subheader('Produk mana yang bisa ditawarkan bersama?')
+   ordered=y.sort_values(['confidence','support'],ascending=False)
+   table=ordered[['jika_beli','maka_beli','Confidence (%)','Support (%)','lift']].copy()
+   for key in ['Confidence (%)','Support (%)','lift']:
+    table[key]=table[key].map(lambda v:num(v,2)+('×' if key=='lift' else '%'))
+   table.columns=['Jika membeli','Juga membeli','Ikut dibeli','Dari semua keranjang','Kekuatan hubungan']
+   st.dataframe(table,hide_index=True,use_container_width=True)
+   st.markdown('**Cara membaca tabel** · Baca dari kiri ke kanan. Tanda + berarti semua produk di kolom itu ada bersama. Urutan kolom tidak menunjukkan urutan waktu pembelian.')
+   st.write(f'Pada baris teratas sebelum tabel diurutkan ulang, **{num(best.confidence*100,2)}%** keranjang berisi produk awal juga memuat pelengkap. Jika dihitung dari seluruh keranjang kelompok ini, **{num(best.support*100,2)}%** memuat keduanya.')
+   st.caption(f'Kekuatan hubungan {num(best.lift,2)}× berarti pelengkap muncul {num(best.lift,2)} kali lebih sering ketika produk awal ada dibandingkan rata-rata kelompok. Pola ini bisa menjadi ide paket promosi, tetapi belum membuktikan dampaknya.')
+
+   save(y,'aturan terpilih')
+   with st.expander('Jaringan produk pelengkap'):
+    start=st.selectbox('Produk awal untuk peta',y.jika_beli.unique())
+    sub=y[y.jika_beli==start].nlargest(6,'lift')
+    st.write('Setiap garis menghubungkan produk awal dengan satu rekomendasi. Angka pada garis menunjukkan lift.')
+    graph=go.Figure()
+    for j,rec in enumerate(sub.itertuples()):
+     graph.add_scatter(x=[0,1],y=[(len(sub)-1)/2,j],mode='lines+markers',line=dict(color='#6ca6ee',width=3),marker=dict(size=14,color=['#ffce35','#1764cc']),hoverinfo='skip')
+     graph.add_annotation(x=.56,y=.44*(len(sub)-1)/2+.56*j,text=num(rec.lift,2)+'×',showarrow=False,bgcolor='white')
+     graph.add_annotation(x=1,y=j,text=str(j+1),showarrow=False,xshift=20)
+    graph.update_layout(showlegend=False)
+    graph.update_xaxes(visible=False,range=[-.1,1.17])
+    graph.update_yaxes(visible=False,range=[-.4,len(sub)-.6])
+    chart(graph,150+40*len(sub))
+    for j,label in enumerate(sub.maka_beli):st.write(f'{j+1}. {label}')
+  else:st.info('Longgarkan filter untuk menemukan aturan lain.')
   if seg=='Semua':
    with panel():
     st.subheader('Kombinasi terpopuler di seluruh pasar')
@@ -262,6 +320,7 @@ elif page in (3,4):
     size=st.radio('Jumlah produk',[2,3],horizontal=True)
     z=f[f.ukuran==size].nlargest(10,'support')
     for row in z.itertuples():st.progress(float(row.support/z.support.max()),text=f'{num(row.support*100,2)}%  ·  {row.produk}')
+    st.caption('Persentase menunjukkan bagian dari 33.836 keranjang yang memuat seluruh produk pada baris itu. Batang terpanjang menandai kombinasi paling umum dalam daftar.')
     save(f,'kombinasi produk')
  else:
   x['Pilihan']=x.jika_beli+'  ·  '+x.kode_jika_beli
@@ -305,6 +364,6 @@ else:
   st.caption('Korelasi Spearman mendekati 1 berarti dua indikator cenderung naik bersama. Nilai negatif menunjukkan arah yang berlawanan.')
  with st.expander('Bagaimana Apriori menemukan pola?'):
   st.write('33.836 invoice memiliki minimal dua kode berbeda. Dari 4.614 kode, 619 muncul di setidaknya 1% keranjang. Apriori menguji hingga tiga produk. Dari 1.012 aturan awal dengan lift ≥ 1, sebanyak 480 memiliki confidence ≥ 40% dan lift > 1. Analisis per segmen menggunakan support ≥ 2% dan confidence ≥ 50% dengan lift > 1.')
- st.markdown('Daqing Chen · [Online Retail II, UCI](https://doi.org/10.24432/C5CG6D) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Data dibersihkan dan dianalisis oleh Kelompok 7.')
+ st.markdown('**Sumber data** · Online Retail II dari Kaggle. Data diolah oleh Kelompok 7.  \nKredit dataset asli · Daqing Chen (2019) · [DOI](https://doi.org/10.24432/C5CG6D) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)')
  save(steps,'pembersihan data')
  save(a,'semua aturan')
