@@ -5,7 +5,7 @@ import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 from html import escape
-st.set_page_config(page_title="Teman Belanja",layout="wide")
+st.set_page_config(page_title="Teman Belanja", page_icon = "🛒", layout="wide")
 P=Path(__file__).parent/'data'
 st.markdown("""<style>
 .stApp{background:radial-gradient(ellipse at 90% 0%,#fff1bb,transparent 32%),radial-gradient(ellipse at 25% 20%,#d9ecff,transparent 55%),#f3f8ff;background-attachment:fixed}
