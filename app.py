@@ -5,9 +5,15 @@ import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 from html import escape
-st.set_page_config(page_title="Teman Belanja", page_icon = "🛒", layout="wide")
+st.set_page_config(page_title="Teman Belanja",layout="wide")
 P=Path(__file__).parent/'data'
 st.markdown("""<style>
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&display=swap');
+.stApp :is(h1,h2,h3,h4,h5,h6),.stApp :is(h1,h2,h3,h4,h5,h6) :is(span,p,strong),.hero b,.hero small,.tm-name,.segment-title,.brand-title,.pair strong,[data-testid="stExpander"] summary p,.stApp .st-key-alurproyek button p{
+ font-family:'Lilita One','Trebuchet MS',sans-serif!important;
+ font-weight:400!important;font-synthesis:none;letter-spacing:normal!important;
+}
+
 .stApp{background:radial-gradient(ellipse at 90% 0%,#fff1bb,transparent 32%),radial-gradient(ellipse at 25% 20%,#d9ecff,transparent 55%),#f3f8ff;background-attachment:fixed}
 header[data-testid=stHeader]{background:transparent}
 .block-container{padding:3rem 4% 4rem;max-width:1500px}
@@ -75,7 +81,7 @@ def suggest(group):st.session_state.rec_seg=group;change(4)
 page=st.session_state.setdefault('page',6)
 menus=['Ringkasan','Eksplorasi Transaksi','Segmen Pelanggan','Pola Pembelian','Rekomendasi','Data & Metode','Beranda']
 with st.sidebar:
- st.markdown('<div style="color:#103e82;font-size:20px;font-weight:850;line-height:1.2;border-left:6px solid #ffcd37;padding-left:12px">Teman Belanja</div>',unsafe_allow_html=True)
+ st.markdown('<div class="brand-title" style="color:#103e82;font-size:20px;font-weight:850;line-height:1.2;border-left:6px solid #ffcd37;padding-left:12px">Teman Belanja</div>',unsafe_allow_html=True)
  st.caption('Online Retail II  /  2009–2011')
  st.divider()
  for i in [6,0,1,2,3,4,5]:
@@ -143,13 +149,25 @@ if page==6:
    col.button(label,key=f'langkah{i}',on_click=change,args=(target,),use_container_width=True,help=tip)
   st.markdown('<div style="text-align:center;color:#425d81;font-size:14px">Pilih tahap untuk melihat hasil analisisnya.</div>',unsafe_allow_html=True)
  st.button('Lihat ringkasan hasil',type='primary',on_click=change,args=(0,))
- st.subheader('Kelompok 7')
- st.markdown('**Pembagian tugas**')
- for col,(name,nrp,work) in zip(st.columns(3),[('Nafisah Nur A','5003241023','Pembersihan data, eksplorasi transaksi, dan visualisasi penjualan.'),('Amanda Farah F','5003241123','Analisis Apriori, interpretasi pola pembelian, dan rekomendasi produk.'),('Gea Artika WinataHO','5003241173','Analisis RFM, segmentasi K-Means, dan pengembangan dashboard.')]):
-  with col,panel():
-   st.markdown('**'+name+'**')
-   st.caption(nrp)
-   st.write(work)
+ members=[('Nafisah Nur A','5003241023','Pembersihan data, eksplorasi transaksi, dan visualisasi penjualan.'),('Amanda Farah F','5003241123','Analisis Apriori, interpretasi pola pembelian, dan rekomendasi produk.'),('Gea Artika WinataHO','5003241173','Analisis RFM, segmentasi K-Means, dan pengembangan dashboard.')]
+ palette=[('NN','#d9edff','#155ba9'),('AF','#fff0b5','#885507'),('GA','#d1f5ee','#086c65')]
+ cards=[]
+ for (name,nrp,work),(initial,bg,ink) in zip(members,palette):
+  cards.append(f'<article style="--wash:{bg};--ink:{ink}"><div class="tm-cap"><span>{initial}</span></div><div class="tm-name">{name}</div><div class="tm-id">NRP {nrp}</div><div class="tm-role">{work}</div></article>')
+ st.markdown("""<style>
+.tm-wrap{margin:36px 0 18px;text-align:center;color:#123561;container-type:inline-size}
+.tm-wrap h2{font-size:clamp(28px,3vw,38px);font-weight:800;color:#123561;padding:0 0 8px;letter-spacing:-1px}
+.tm-wrap h2:before,.tm-wrap h2:after{content:'✦';color:#f3ad10;font-size:.62em;vertical-align:middle;margin:0 .55em}
+.tm-sub{color:#426184;font-size:15px;margin:0 0 24px}
+.tm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tm-grid article{background:#ffffffed;border:1px solid white;border-radius:24px;overflow:hidden;box-shadow:0 8px 26px #18488210}
+.tm-cap{position:relative;height:82px;margin-bottom:35px;background:radial-gradient(circle at 13% 80%,#ffffff85 0 17px,transparent 18px),radial-gradient(circle at 90% 5%,#ffffff70 0 34px,transparent 35px),var(--wash);border-radius:0 0 50% 50% / 0 0 26% 26%}
+.tm-cap span{display:grid;place-items:center;position:absolute;left:50%;transform:translateX(-50%);bottom:-24px;width:72px;height:72px;border:5px solid white;border-radius:50%;background:var(--ink);color:white;font-size:23px;font-weight:800;box-shadow:0 5px 12px #173b6818}
+.tm-name{font-size:20px;font-weight:750;line-height:1.3;padding:0 12px}
+.tm-id{display:inline-block;margin:9px auto 14px;background:var(--wash);color:var(--ink);border-radius:20px;padding:4px 13px;font-size:13px;font-weight:600}
+.tm-role{padding:0 22px 26px;font-size:15px;line-height:1.6;color:#354f6b;text-wrap:pretty}
+@container(max-width:760px){.tm-grid{grid-template-columns:1fr}}
+</style><section class="tm-wrap"><h2>Tim Pengembang</h2><div class="tm-sub">Kelompok 7 · Statistika ITS</div><div class="tm-grid">"""+''.join(cards)+'</div></section>',unsafe_allow_html=True)
 elif page==0:
 
  st.markdown("""<div class="hero"><small>TEMAN BELANJA · RINGKASAN</small><b>Segmentasi Pelanggan dan Pola Pembelian</b><span>Memahami karakteristik pelanggan dan keterkaitan produk untuk mendukung strategi pemasaran yang tepat sasaran.</span>
@@ -237,7 +255,7 @@ elif page==2:
   group=r[r.Segment==seg]
   medians=group[['Recency','Frequency','Monetary']].median()
   with panel():
-   st.markdown(f'<div style="border-left:6px solid {colors[j]};background:{colors[j]}30;color:#132f50;border-radius:14px;padding:18px 22px;margin-bottom:14px;line-height:1.7"><strong style="font-size:21px;color:#12396b">{seg}</strong> · {num(len(group))} pelanggan ({num(len(group)*100/len(r),2)}%)<br>{descriptions[j]}</div>',unsafe_allow_html=True)
+   st.markdown(f'<div style="border-left:6px solid {colors[j]};background:{colors[j]}30;color:#132f50;border-radius:14px;padding:18px 22px;margin-bottom:14px;line-height:1.7"><strong class="segment-title" style="font-size:21px;color:#12396b">{seg}</strong> · {num(len(group))} pelanggan ({num(len(group)*100/len(r),2)}%)<br>{descriptions[j]}</div>',unsafe_allow_html=True)
    kpi(('Jeda belanja',num(medians.Recency)+' hari'),('Transaksi',num(medians.Frequency)+' kali'),('Total belanja','£'+num(medians.Monetary,2)),('Porsi penjualan',num(prof.loc[seg,'Porsi penjualan'],2)+'%'))
    st.caption('Ide pemasaran · '+strategies[j].split('.')[0]+'.')
  with st.expander('Bandingkan nilai rata-rata keempat segmen'):
