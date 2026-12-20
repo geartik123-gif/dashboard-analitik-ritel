@@ -153,7 +153,7 @@ if page==6:
    col.button(label,key=f'langkah{i}',on_click=change,args=(target,),use_container_width=True,help=tip)
   st.markdown('<div style="text-align:center;color:#425d81;font-size:14px">Pilih tahap untuk melihat hasil analisisnya.</div>',unsafe_allow_html=True)
  st.button('Lihat ringkasan hasil',type='primary',on_click=change,args=(0,))
- members=[('Nafisah Nur A','5003241023','Pembersihan data, eksplorasi transaksi, dan visualisasi penjualan.'),('Amanda Farah F','5003241123','Analisis Apriori, interpretasi pola pembelian, dan rekomendasi produk.'),('Gea Artika WinataHO','5003241173','Analisis RFM, segmentasi K-Means, dan pengembangan dashboard.')]
+ members=[('Nafisah Nur A','5003241023','Pembersihan data, eksplorasi transaksi, dan visualisasi penjualan.'),('Amanda Farah F','5003241123','Analisis Apriori, interpretasi pola pembelian, dan rekomendasi produk.'),('Gea Artika WinataHO','5003241173','Analisis RFM dan segmentasi K-Means.')]
  palette=[('NN','#d9edff','#155ba9'),('AF','#fff0b5','#885507'),('GA','#d1f5ee','#086c65')]
  cards=[]
  for (name,nrp,work),(initial,bg,ink) in zip(members,palette):
