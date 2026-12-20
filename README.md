@@ -40,13 +40,9 @@ Dashboard ini menggunakan dataset [Online Retail II](https://www.kaggle.com/data
 | Rekomendasi | Rekomendasi produk dan strategi pemasaran |
 | Data & Metode | Pengolahan data dan penjelasan metode analisis |
 
-## Teknologi
-
-Python · Streamlit · Pandas · NumPy · Plotly
-
 ## Tim Pengembang
 
-**Kelompok 7 — Statistika ITS**
+**Kelompok 7**
 
 | Nama | NRP |
 |---|---|
